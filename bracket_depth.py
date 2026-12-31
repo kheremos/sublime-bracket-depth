@@ -325,4 +325,68 @@ class BracketDepthSetStyleCommand(sublime_plugin.ApplicationCommand):
             _update_view(win.active_view())
 
 
-class BracketDepthSetPurpleBaseCommand(sublime
+class BracketDepthSetPurpleBaseCommand(sublime_plugin.ApplicationCommand):
+    def run(self, purple_base_hex=None):
+        settings = sublime.load_settings(SETTINGS_FILE)
+        settings.set("purple_base_hex", purple_base_hex)
+        sublime.save_settings(SETTINGS_FILE)
+        win = sublime.active_window()
+        view = win.active_view() if win else None
+        if view and view.is_valid():
+            if settings.get("auto_patch_scheme", False):
+                patch_scheme_override(view, remove_only=False)
+            _update_view(view)
+
+
+class BracketDepthApplySchemeRulesCommand(sublime_plugin.ApplicationCommand):
+    def run(self):
+        win = sublime.active_window()
+        view = win.active_view() if win else None
+        if not view or not view.is_valid():
+            return
+        patched = patch_scheme_override(view, remove_only=False)
+        if patched:
+            sublime.status_message("BracketDepth: updated {}".format(os.path.basename(patched)))
+        _update_view(view)
+
+
+class BracketDepthRemoveSchemeRulesCommand(sublime_plugin.ApplicationCommand):
+    def run(self):
+        win = sublime.active_window()
+        view = win.active_view() if win else None
+        if not view or not view.is_valid():
+            return
+        removed = patch_scheme_override(view, remove_only=True)
+        if removed:
+            sublime.status_message("BracketDepth: removed rules from {}".format(os.path.basename(removed)))
+        _update_view(view)
+
+
+class BracketDepthListener(sublime_plugin.EventListener):
+    def on_selection_modified_async(self, view):
+        _update_view(view)
+
+    def on_activated_async(self, view):
+        settings = sublime.load_settings(SETTINGS_FILE)
+        if settings.get("auto_patch_scheme", False):
+            patch_scheme_override(view, remove_only=False)
+        _update_view(view)
+
+    def on_load_async(self, view):
+        _update_view(view)
+
+
+def plugin_loaded():
+    settings = sublime.load_settings(SETTINGS_FILE)
+    win = sublime.active_window()
+    view = win.active_view() if win else None
+    if view and view.is_valid():
+        if settings.get("auto_patch_scheme", False):
+            patch_scheme_override(view, remove_only=False)
+        _update_view(view)
+
+
+def plugin_unloaded():
+    for win in sublime.windows():
+        for view in win.views():
+            _clear_regions(view)
