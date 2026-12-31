@@ -1,0 +1,22 @@
+sublime-bracket-depth
+=====================
+
+Thanks for installing sublime-bracket-depth!
+
+By default, highlighting uses depth-based shading (subtle_fill) tuned to your
+active color scheme's light/dark background, with optional underline and box
+modes under Preferences -> BracketDepth -> Style.
+
+Because Sublime Text does not expose a live per-region color API, custom
+depth ramps are written as scoped rules inside:
+  Packages/User/<ActiveScheme>.sublime-color-scheme
+
+To manage those rules:
+- Preferences -> BracketDepth -> Apply Scheme Rules Now
+- Preferences -> BracketDepth -> Remove Scheme Rules
+
+Only rules prefixed with `bracket_depth.purple.l` are modified; your existing
+color-scheme overrides are preserved.
+
+To patch automatically on load/activation, set `"auto_patch_scheme": true` in
+BracketDepth.sublime-settings.
