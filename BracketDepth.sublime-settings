@@ -3,5 +3,14 @@
   "style_mode": "subtle_fill",
   "use_custom_scopes": true,
   "base_color": "alternating_purple_blue",
-  "auto_patch_scheme": true
+  "auto_patch_scheme": true,
+
+  // Number of characters to scan before and after the cursor (4096 = 8 KB total window)
+  "window_pad": 4096,
+
+  // Maximum number of bracket regions highlighted at once (prioritizes innermost brackets first)
+  "max_regions": 200,
+
+  // Delay in milliseconds before updating highlights during rapid cursor movement (0 to disable)
+  "debounce_ms": 50
 }
