@@ -1,4 +1,4 @@
-# sublime-bracket-depth
+# Bracket Depth
 
 A Sublime Text plugin that highlights the enclosing bracket/brace family around your cursor with depth-based shading. Built for inspecting deeply nested `()`, `[]`, and `{}` structures (such as complex wildcard expressions) without losing track of the container hierarchy.
 
