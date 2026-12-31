@@ -11,9 +11,7 @@
             "caption": "Toggle Highlighting",
             "command": "bracket_depth_toggle"
           },
-          {
-            "caption": "-"
-          },
+          { "caption": "-" },
           {
             "caption": "Base Color",
             "children": [
@@ -23,19 +21,9 @@
                 "args": { "purple_base_hex": null }
               },
               {
-                "caption": "Neutral Gray (#64748b)",
+                "caption": "Alternating Purple / Blue",
                 "command": "bracket_depth_set_purple_base",
-                "args": { "purple_base_hex": "#64748b" }
-              },
-              {
-                "caption": "Slate Blue (#3b82f6)",
-                "command": "bracket_depth_set_purple_base",
-                "args": { "purple_base_hex": "#3b82f6" }
-              },
-              {
-                "caption": "Soft Lilac (#c084fc)",
-                "command": "bracket_depth_set_purple_base",
-                "args": { "purple_base_hex": "#c084fc" }
+                "args": { "purple_base_hex": "alternating_purple_blue" }
               },
               {
                 "caption": "Royal Purple (#9333ea)",
@@ -43,9 +31,14 @@
                 "args": { "purple_base_hex": "#9333ea" }
               },
               {
-                "caption": "Deep Violet (#6b21a8)",
+                "caption": "Slate Blue (#3b82f6)",
                 "command": "bracket_depth_set_purple_base",
-                "args": { "purple_base_hex": "#6b21a8" }
+                "args": { "purple_base_hex": "#3b82f6" }
+              },
+              {
+                "caption": "Neutral Gray (#64748b)",
+                "command": "bracket_depth_set_purple_base",
+                "args": { "purple_base_hex": "#64748b" }
               }
             ]
           },
@@ -56,6 +49,11 @@
                 "caption": "Subtle Fill (Default)",
                 "command": "bracket_depth_set_style",
                 "args": { "style_mode": "subtle_fill" }
+              },
+              {
+                "caption": "High Contrast Fill",
+                "command": "bracket_depth_set_style",
+                "args": { "style_mode": "high_contrast" }
               },
               {
                 "caption": "Underline",
@@ -69,9 +67,7 @@
               }
             ]
           },
-          {
-            "caption": "-"
-          },
+          { "caption": "-" },
           {
             "caption": "Apply Scheme Rules Now",
             "command": "bracket_depth_apply_scheme_rules"
