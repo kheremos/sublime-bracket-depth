@@ -6,8 +6,10 @@ import sublime_plugin
 PAIRS = {"(": ")", "[": "]", "{": "}"}
 CLOSERS = set(PAIRS.values())
 MAX_DEPTH = 6
-WINDOW_PAD = 32768
-SCOPE_PREFIX = "bracket_depth.purple.l"
+WINDOW_PAD = 4096
+MAX_FILE_BYTES = 1000000
+SCOPE_PREFIX = "bracket_depth.l"
+LEGACY_SCOPE_PREFIXES = ("bracket_depth.purple.l",)
 REGION_KEY_PREFIX = "bracket_depth_family_"
 SETTINGS_FILE = "BracketDepth.sublime-settings"
 
@@ -146,11 +148,12 @@ def _build_purple_rules(is_dark, base_hex=None):
 def _rule_is_managed(rule):
     if not isinstance(rule, dict):
         return False
+    prefixes = (SCOPE_PREFIX,) + LEGACY_SCOPE_PREFIXES
     scope = rule.get("scope")
     if isinstance(scope, str):
-        return scope.startswith(SCOPE_PREFIX)
+        return scope.startswith(prefixes)
     if isinstance(scope, list):
-        return any(isinstance(s, str) and s.startswith(SCOPE_PREFIX) for s in scope)
+        return any(isinstance(s, str) and s.startswith(prefixes) for s in scope)
     return False
 
 
@@ -189,13 +192,18 @@ def patch_scheme_override(view, remove_only=False):
     kept = [r for r in existing_rules if not _rule_is_managed(r)]
 
     if remove_only:
+        if len(kept) == len(existing_rules):
+            return target_path
         data["rules"] = kept
     else:
         settings = sublime.load_settings(SETTINGS_FILE)
         base_hex = settings.get("base_color")
         is_dark = _is_dark_bg(view)
         new_rules = _build_purple_rules(is_dark=is_dark, base_hex=base_hex)
-        data["rules"] = kept + new_rules
+        updated_rules = kept + new_rules
+        if existing_rules == updated_rules:
+            return target_path
+        data["rules"] = updated_rules
 
     tmp_path = target_path + ".tmp"
     with open(tmp_path, "w", encoding="utf-8") as f:
@@ -264,8 +272,12 @@ def _clear_regions(view):
 def _update_view(view):
     if not view or not view.is_valid():
         return
+    if view.size() > MAX_FILE_BYTES:
+        _clear_regions(view)
+        return
 
     settings = sublime.load_settings(SETTINGS_FILE)
+
     if not settings.get("enabled", True):
         _clear_regions(view)
         return
