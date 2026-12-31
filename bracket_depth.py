@@ -6,8 +6,9 @@ import sublime_plugin
 PAIRS = {"(": ")", "[": "]", "{": "}"}
 CLOSERS = set(PAIRS.values())
 MAX_DEPTH = 6
-WINDOW_PAD = 4096
-MAX_FILE_BYTES = 1000000
+DEFAULT_WINDOW_PAD = 4096
+DEFAULT_MAX_REGIONS = 200
+DEFAULT_DEBOUNCE_MS = 50
 SCOPE_PREFIX = "bracket_depth.l"
 LEGACY_SCOPE_PREFIXES = ("bracket_depth.purple.l",)
 REGION_KEY_PREFIX = "bracket_depth_family_"
@@ -58,6 +59,8 @@ FALLBACK_SCOPES = [
     "variable.parameter",
     "comment",
 ]
+
+_VIEW_SEQ = {}
 
 
 def _hex_to_rgb(hex_str):
@@ -272,9 +275,6 @@ def _clear_regions(view):
 def _update_view(view):
     if not view or not view.is_valid():
         return
-    if view.size() > MAX_FILE_BYTES:
-        _clear_regions(view)
-        return
 
     settings = sublime.load_settings(SETTINGS_FILE)
 
@@ -287,8 +287,18 @@ def _update_view(view):
         _clear_regions(view)
         return
 
-    lo = max(0, min(r.begin() for r in sels) - WINDOW_PAD)
-    hi = min(view.size(), max(r.end() for r in sels) + WINDOW_PAD)
+    try:
+        window_pad = max(256, int(settings.get("window_pad", DEFAULT_WINDOW_PAD)))
+    except (TypeError, ValueError):
+        window_pad = DEFAULT_WINDOW_PAD
+
+    try:
+        max_regions = max(1, int(settings.get("max_regions", DEFAULT_MAX_REGIONS)))
+    except (TypeError, ValueError):
+        max_regions = DEFAULT_MAX_REGIONS
+
+    lo = max(0, min(r.begin() for r in sels) - window_pad)
+    hi = min(view.size(), max(r.end() for r in sels) + window_pad)
     text = view.substr(sublime.Region(lo, hi))
     spans = _parse_spans(text, lo)
 
@@ -314,12 +324,22 @@ def _update_view(view):
         return
 
     buckets = {d: [] for d in range(1, MAX_DEPTH + 1)}
-    for idx in active:
+    region_count = 0
+    ordered_active = sorted(
+        active,
+        key=lambda i: (spans[i]["close_pos"] - spans[i]["open_pos"])
+        if spans[i]["close_pos"] is not None
+        else 0,
+    )
+    for idx in ordered_active:
+        if region_count >= max_regions:
+            break
         node = spans[idx]
         close_pos = node["close_pos"]
         if close_pos is not None and close_pos > node["open_pos"] + 1:
             d = min(node["depth"], MAX_DEPTH)
             buckets[d].append(sublime.Region(node["open_pos"] + 1, close_pos))
+            region_count += 1
 
     style_mode = settings.get("style_mode", "subtle_fill")
     if style_mode == "underline":
@@ -343,6 +363,31 @@ def _update_view(view):
             view.add_regions(key, regs, scope=scope, flags=flags)
         else:
             view.erase_regions(key)
+
+
+def _schedule_update(view):
+    if not view or not view.is_valid():
+        return
+
+    vid = view.id()
+    seq = _VIEW_SEQ.get(vid, 0) + 1
+    _VIEW_SEQ[vid] = seq
+
+    settings = sublime.load_settings(SETTINGS_FILE)
+    try:
+        delay_ms = max(0, int(settings.get("debounce_ms", DEFAULT_DEBOUNCE_MS)))
+    except (TypeError, ValueError):
+        delay_ms = DEFAULT_DEBOUNCE_MS
+
+    if delay_ms == 0:
+        _update_view(view)
+        return
+
+    def _run_if_latest():
+        if _VIEW_SEQ.get(vid) == seq:
+            _update_view(view)
+
+    sublime.set_timeout_async(_run_if_latest, delay_ms)
 
 
 class BracketDepthToggleCommand(sublime_plugin.ApplicationCommand):
@@ -405,7 +450,7 @@ class BracketDepthRemoveSchemeRulesCommand(sublime_plugin.ApplicationCommand):
 
 class BracketDepthListener(sublime_plugin.EventListener):
     def on_selection_modified_async(self, view):
-        _update_view(view)
+        _schedule_update(view)
 
     def on_activated_async(self, view):
         settings = sublime.load_settings(SETTINGS_FILE)
@@ -415,6 +460,10 @@ class BracketDepthListener(sublime_plugin.EventListener):
 
     def on_load_async(self, view):
         _update_view(view)
+
+    def on_close(self, view):
+        if view:
+            _VIEW_SEQ.pop(view.id(), None)
 
 
 _PREFS_WATCHED = False
@@ -445,6 +494,7 @@ def plugin_unloaded():
     prefs = sublime.load_settings("Preferences.sublime-settings")
     prefs.clear_on_change("BracketDepth_color_scheme")
     _PREFS_WATCHED = False
+    _VIEW_SEQ.clear()
     for win in sublime.windows():
         for view in win.views():
             _clear_regions(view)

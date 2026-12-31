@@ -7,6 +7,15 @@
       {
         "caption": "BracketDepth",
         "children": [
+          {
+            "caption": "Settings",
+            "command": "edit_settings",
+            "args": {
+              "base_file": "${packages}/sublime-bracket-depth/BracketDepth.sublime-settings",
+              "default": "{\n\t$0\n}\n"
+            }
+          },
+          { "caption": "-" },
           { "caption": "Toggle Highlighting", "command": "bracket_depth_toggle" },
           { "caption": "-" },
           {
