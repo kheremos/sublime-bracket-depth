@@ -15,12 +15,22 @@
             "caption": "-"
           },
           {
-            "caption": "Purple Shade",
+            "caption": "Base Color",
             "children": [
               {
-                "caption": "Auto Ramp (Light/Dark)",
+                "caption": "Auto Ramp (Purple, Light/Dark)",
                 "command": "bracket_depth_set_purple_base",
                 "args": { "purple_base_hex": null }
+              },
+              {
+                "caption": "Neutral Gray (#64748b)",
+                "command": "bracket_depth_set_purple_base",
+                "args": { "purple_base_hex": "#64748b" }
+              },
+              {
+                "caption": "Slate Blue (#3b82f6)",
+                "command": "bracket_depth_set_purple_base",
+                "args": { "purple_base_hex": "#3b82f6" }
               },
               {
                 "caption": "Soft Lilac (#c084fc)",
