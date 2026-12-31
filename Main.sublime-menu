@@ -1,0 +1,77 @@
+[
+  {
+    "caption": "Preferences",
+    "mnemonic": "P",
+    "id": "preferences",
+    "children": [
+      {
+        "caption": "BracketDepth",
+        "children": [
+          {
+            "caption": "Toggle Highlighting",
+            "command": "bracket_depth_toggle"
+          },
+          {
+            "caption": "-"
+          },
+          {
+            "caption": "Purple Shade",
+            "children": [
+              {
+                "caption": "Auto Ramp (Light/Dark)",
+                "command": "bracket_depth_set_purple_base",
+                "args": { "purple_base_hex": null }
+              },
+              {
+                "caption": "Soft Lilac (#c084fc)",
+                "command": "bracket_depth_set_purple_base",
+                "args": { "purple_base_hex": "#c084fc" }
+              },
+              {
+                "caption": "Royal Purple (#9333ea)",
+                "command": "bracket_depth_set_purple_base",
+                "args": { "purple_base_hex": "#9333ea" }
+              },
+              {
+                "caption": "Deep Violet (#6b21a8)",
+                "command": "bracket_depth_set_purple_base",
+                "args": { "purple_base_hex": "#6b21a8" }
+              }
+            ]
+          },
+          {
+            "caption": "Style",
+            "children": [
+              {
+                "caption": "Subtle Fill (Default)",
+                "command": "bracket_depth_set_style",
+                "args": { "style_mode": "subtle_fill" }
+              },
+              {
+                "caption": "Underline",
+                "command": "bracket_depth_set_style",
+                "args": { "style_mode": "underline" }
+              },
+              {
+                "caption": "Box Outline",
+                "command": "bracket_depth_set_style",
+                "args": { "style_mode": "box" }
+              }
+            ]
+          },
+          {
+            "caption": "-"
+          },
+          {
+            "caption": "Apply Scheme Rules Now",
+            "command": "bracket_depth_apply_scheme_rules"
+          },
+          {
+            "caption": "Remove Scheme Rules",
+            "command": "bracket_depth_remove_scheme_rules"
+          }
+        ]
+      }
+    ]
+  }
+]
